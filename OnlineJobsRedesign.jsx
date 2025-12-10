@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Search, 
   MapPin, 
@@ -48,7 +48,12 @@ import {
   BookOpen,
   Receipt,
   Download,
-  Zap
+  Zap,
+  Lock,
+  Mail,
+  Eye,
+  EyeOff,
+  Camera
 } from 'lucide-react';
 
 // --- Mock Data ---
@@ -482,7 +487,7 @@ const FilterModal = ({ isOpen, onClose, filters, setFilters }) => {
 
 // --- Page Components ---
 
-const Dashboard = ({ setActiveTab }) => {
+const Dashboard = ({ setActiveTab, setProfileSubTab, profileImage }) => {
   return (
     <div className="bg-slate-50 min-h-screen pb-16">
       <div className="bg-[#024570] pt-12 pb-24">
@@ -504,18 +509,28 @@ const Dashboard = ({ setActiveTab }) => {
             <div className="flex flex-col md:flex-row gap-8">
                <div className="flex flex-col items-center flex-shrink-0">
                   <div className="relative">
-                      <img 
-                        src="https://media.onlinejobs.ph/jobseekers_pictures/7f698a7bc927f92e6e439581cea633ba_250x250.png" 
-                        alt="Profile" 
-                        className="w-40 h-40 rounded-full border-4 border-white shadow-lg"
-                      />
-                      <button className="absolute bottom-2 right-2 bg-slate-800 text-white p-2 rounded-full hover:bg-slate-700 shadow-md">
+                      {profileImage ? (
+                        <img 
+                          src={profileImage} 
+                          alt="Profile" 
+                          className="w-40 h-40 rounded-full border-4 border-white shadow-lg bg-slate-200 object-cover"
+                        />
+                      ) : (
+                        <div className="w-40 h-40 rounded-full border-4 border-white shadow-lg bg-slate-200 flex items-center justify-center overflow-hidden">
+                           <User size={120} className="text-slate-400 mt-8" fill="currentColor" />
+                        </div>
+                      )}
+                      <button 
+                        className="absolute bottom-2 right-2 bg-slate-800 text-white p-2 rounded-full hover:bg-slate-700 shadow-md"
+                        onClick={() => { setActiveTab('profile'); setProfileSubTab('settings'); }}
+                        title="Account Settings"
+                      >
                          <Settings size={16} />
                       </button>
                   </div>
                   <div className="mt-4 flex flex-col gap-2 w-full">
                       <button 
-                         onClick={() => setActiveTab('profile')}
+                         onClick={() => { setActiveTab('profile'); setProfileSubTab('overview'); }}
                          className="w-full py-2 px-4 border border-[#024570] text-[#024570] rounded-full text-sm font-bold hover:bg-blue-50 transition-colors"
                       >
                          EDIT PROFILE
@@ -644,445 +659,18 @@ const Dashboard = ({ setActiveTab }) => {
   );
 };
 
-const HowItWorks = ({ setActiveTab }) => {
-    const steps = [
-        {
-            icon: User,
-            title: "Create an Account",
-            desc: "Sign up as a job seeker. It's free and takes less than a minute. Fill out your profile with your skills, experience, and expected salary."
-        },
-        {
-            icon: Search,
-            title: "Search for Jobs",
-            desc: "Browse thousands of job listings from employers worldwide. Use filters to find jobs that match your skills and salary expectations."
-        },
-        {
-            icon: Send,
-            title: "Apply for Jobs",
-            desc: "Found a job you like? Apply directly to the employer. You can negotiate your salary, working hours, and payment terms."
-        },
-        {
-            icon: Briefcase,
-            title: "Get Hired",
-            desc: "If the employer likes your profile, they will contact you for an interview. Once hired, you work directly for them."
-        }
-    ];
+const Profile = ({ subTab, setSubTab, profileImage, setProfileImage }) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const fileInputRef = useRef(null);
 
-    const [openFaq, setOpenFaq] = useState(null);
-
-    return (
-        <div className="bg-slate-50 min-h-screen pb-20">
-            <div className="bg-[#024570] pt-12 pb-24">
-                <div className="max-w-5xl mx-auto px-4 text-center">
-                    <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">How it Works</h1>
-                    <p className="text-blue-100 text-lg max-w-2xl mx-auto">
-                        OnlineJobs.ph is the largest and safest marketplace for finding Filipino virtual assistants and specialists.
-                    </p>
-                </div>
-            </div>
-            <div className="max-w-6xl mx-auto px-4 -mt-12">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-                    {steps.map((step, idx) => (
-                        <div key={idx} className="bg-white rounded-xl shadow-lg p-8 flex flex-col items-center text-center border border-slate-100 relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300">
-                             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#024570] to-[#73B743]"></div>
-                             <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center text-[#024570] mb-6 group-hover:bg-[#024570] group-hover:text-white transition-colors">
-                                 <step.icon size={32} />
-                             </div>
-                             <h3 className="text-xl font-bold text-slate-900 mb-3">{step.title}</h3>
-                             <p className="text-slate-600 text-sm leading-relaxed">{step.desc}</p>
-                        </div>
-                    ))}
-                </div>
-
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 md:p-12 flex flex-col md:flex-row items-center gap-12 mb-16">
-                    <div className="flex-1">
-                        <span className="text-[#73B743] font-bold tracking-wider uppercase text-sm mb-2 block">Why Choose Us?</span>
-                        <h2 className="text-3xl font-bold text-slate-900 mb-6">We don't take a cut of your salary.</h2>
-                        <div className="space-y-4">
-                            <div className="flex gap-4">
-                                <div className="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0 text-green-700">
-                                    <DollarSign size={24} />
-                                </div>
-                                <div>
-                                    <h4 className="font-bold text-slate-900">Zero Fees</h4>
-                                    <p className="text-slate-600 text-sm">We don't mark up your salary. You get paid what the employer pays.</p>
-                                </div>
-                            </div>
-                            <div className="flex gap-4">
-                                <div className="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0 text-blue-700">
-                                    <Zap size={24} />
-                                </div>
-                                <div>
-                                    <h4 className="font-bold text-slate-900">Direct Hires</h4>
-                                    <p className="text-slate-600 text-sm">Communicate and work directly with your employer. No middleman.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex-1 bg-slate-100 rounded-2xl p-8 text-center">
-                        <h3 className="text-2xl font-bold text-slate-900 mb-4">Ready to start?</h3>
-                        <p className="text-slate-600 mb-8">Join over 2 million job seekers finding work from home.</p>
-                        <button 
-                            onClick={() => setActiveTab('jobs')}
-                            className="bg-[#024570] text-white px-8 py-3 rounded-full font-bold shadow-lg hover:bg-[#023e65] transition-colors w-full md:w-auto"
-                        >
-                            Find a Job Now
-                        </button>
-                    </div>
-                </div>
-
-                <div className="max-w-3xl mx-auto mb-16">
-                    <h2 className="text-2xl font-bold text-slate-900 text-center mb-8">Frequently Asked Questions</h2>
-                    <div className="space-y-4">
-                        {JOBSEEKER_FAQS.map((faq, idx) => (
-                            <AccordionItem 
-                                key={idx}
-                                question={faq.question}
-                                answer={faq.answer}
-                                isOpen={openFaq === idx}
-                                onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                            />
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-const Messages = ({ drafts = [] }) => {
-  const [activeTab, setActiveTab] = useState('inbox');
-  const [searchQuery, setSearchQuery] = useState('');
-  
-  const currentMessages = activeTab === 'drafts' ? drafts : MESSAGES_DATA[activeTab];
-  
-  const filteredMessages = currentMessages.filter(msg => {
-    const query = searchQuery.toLowerCase();
-    const otherParty = activeTab === 'inbox' ? (msg.sender || '') : (msg.recipient || '');
-    return (
-      otherParty.toLowerCase().includes(query) ||
-      (msg.subject || '').toLowerCase().includes(query) ||
-      (msg.preview || '').toLowerCase().includes(query) ||
-      (msg.body || '').toLowerCase().includes(query)
-    );
-  });
-
-  return (
-    <div className="bg-slate-50 min-h-screen pb-20">
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 py-6">
-            <h1 className="text-2xl font-bold text-slate-900">Messages</h1>
-        </div>
-      </div>
-      <div className="max-w-5xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col md:flex-row min-h-[600px]">
-           <div className="w-full md:w-64 bg-slate-50 border-b md:border-b-0 md:border-r border-slate-200 p-4 flex flex-col">
-              <button className="mb-6 bg-[#024570] text-white py-3 px-4 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-[#023e65] transition-colors shadow-sm">
-                 <Send size={18} /> Compose
-              </button>
-              <div className="space-y-1">
-                 <button onClick={() => setActiveTab('inbox')} className={`w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 font-medium transition-colors ${activeTab === 'inbox' ? 'bg-[#024570]/10 text-[#024570]' : 'text-slate-600 hover:bg-slate-100'}`}>
-                    <Inbox size={18} /> Inbox {MESSAGES_DATA.inbox.some(m => !m.read) && <span className="ml-auto bg-[#024570] text-white text-xs font-bold px-2 py-0.5 rounded-full">2</span>}
-                 </button>
-                 <button onClick={() => setActiveTab('sent')} className={`w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 font-medium transition-colors ${activeTab === 'sent' ? 'bg-[#024570]/10 text-[#024570]' : 'text-slate-600 hover:bg-slate-100'}`}>
-                    <Send size={18} /> Sent
-                 </button>
-                 <button onClick={() => setActiveTab('drafts')} className={`w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 font-medium transition-colors ${activeTab === 'drafts' ? 'bg-[#024570]/10 text-[#024570]' : 'text-slate-600 hover:bg-slate-100'}`}>
-                    <FileEdit size={18} /> Drafts {drafts.length > 0 && <span className="ml-auto bg-slate-300 text-slate-600 text-xs font-bold px-2 py-0.5 rounded-full">{drafts.length}</span>}
-                 </button>
-              </div>
-           </div>
-           <div className="flex-1 flex flex-col">
-              <div className="p-4 border-b border-slate-200 flex items-center gap-4 sticky top-0 bg-white z-10">
-                 <div className="relative flex-1">
-                    <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
-                    <input type="text" placeholder="Search messages..." className="w-full pl-10 pr-4 py-2 bg-slate-100 border-transparent focus:bg-white focus:border-slate-300 rounded-lg text-sm transition-all outline-none" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-                 </div>
-                 <div className="flex items-center gap-2 text-slate-400">
-                    <button className="p-2 hover:bg-slate-100 rounded-full" title="Filter"><Filter size={18} /></button>
-                    <button className="p-2 hover:bg-slate-100 rounded-full" title="Options"><MoreVertical size={18} /></button>
-                 </div>
-              </div>
-              <div className="flex-1 overflow-y-auto">
-                 {filteredMessages.length > 0 ? (
-                   <div>
-                     {filteredMessages.map((msg) => (
-                       <div key={msg.id} className={`group flex items-start gap-4 p-4 border-b border-slate-100 hover:bg-slate-50 cursor-pointer transition-colors ${!msg.read && activeTab === 'inbox' ? 'bg-blue-50/30' : ''}`}>
-                          <div className={`w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center text-white font-bold ${activeTab === 'drafts' ? 'bg-slate-400' : 'bg-slate-200'}`}>
-                             {msg.avatar ? <img src={msg.avatar} className="w-10 h-10 rounded-full" /> : <FileEdit size={20} />}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                             <div className="flex justify-between items-baseline mb-1">
-                                <h3 className={`text-sm truncate pr-2 ${!msg.read && activeTab === 'inbox' ? 'font-bold text-slate-900' : 'font-medium text-slate-700'}`}>
-                                   {activeTab === 'inbox' ? msg.sender : (activeTab === 'drafts' ? `Draft to: ${msg.recipient}` : `To: ${msg.recipient}`)}
-                                </h3>
-                                <span className={`text-xs flex-shrink-0 ${!msg.read && activeTab === 'inbox' ? 'font-bold text-[#024570]' : 'text-slate-400'}`}>
-                                  {msg.date}
-                                </span>
-                             </div>
-                             <h4 className={`text-sm mb-1 truncate ${!msg.read && activeTab === 'inbox' ? 'font-bold text-slate-800' : 'text-slate-600'}`}>
-                               {msg.subject || '(No Subject)'}
-                             </h4>
-                             <p className="text-sm text-slate-500 truncate">
-                               {msg.preview || msg.body}
-                             </p>
-                          </div>
-                       </div>
-                     ))}
-                   </div>
-                 ) : (
-                   <div className="h-full flex flex-col items-center justify-center text-slate-400 p-8">
-                      <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
-                        <MessageSquare size={32} className="opacity-50" />
-                      </div>
-                      <p className="font-medium">No messages found</p>
-                      <p className="text-sm mt-1">Try adjusting your search query.</p>
-                   </div>
-                 )}
-              </div>
-           </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const Payments = () => {
-  const [view, setView] = useState('history');
-  const [invoices, setInvoices] = useState([
-     { id: 1, date: '2025-10-24', number: 'INV-001', recipient: 'TechFlow Inc.', paymentOption: 'PayPal', status: 'Paid', amount: '350.00 USD' },
-     { id: 2, date: '2025-11-01', number: 'INV-002', recipient: 'Growth Property Solutions', paymentOption: 'Payoneer', status: 'Pending', amount: '200.00 USD' }
-  ]);
-  const [invoiceForm, setInvoiceForm] = useState({
-     name: 'Jon Craig Cabug Bilag',
-     email: 'craigbilag@gmail.com',
-     paymentOption: 'PayPal',
-     currency: 'USD',
-     invoiceNo: '',
-     dateCreated: '',
-     dueDate: '',
-     billTo: '',
-     employerEmail: '',
-     companyName: '',
-     notes: ''
-  });
-  const [lineItems, setLineItems] = useState([
-     { id: 1, description: '', hours: 0, rate: 0, amount: 0 }
-  ]);
-  const handleLineItemChange = (id, field, value) => {
-    setLineItems(prev => prev.map(item => {
-      if (item.id === id) {
-        const updatedItem = { ...item, [field]: value };
-        if (field === 'hours' || field === 'rate') {
-           updatedItem.amount = (parseFloat(updatedItem.hours) || 0) * (parseFloat(updatedItem.rate) || 0);
-        }
-        return updatedItem;
-      }
-      return item;
-    }));
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const imageUrl = URL.createObjectURL(file);
+      setProfileImage(imageUrl);
+    }
   };
-  const addLineItem = () => {
-     setLineItems([...lineItems, { id: Date.now(), description: '', hours: 0, rate: 0, amount: 0 }]);
-  };
-  const removeLineItem = (id) => {
-     setLineItems(lineItems.filter(item => item.id !== id));
-  };
-  const totalAmount = lineItems.reduce((sum, item) => sum + item.amount, 0);
 
-  return (
-    <div className="bg-slate-50 min-h-screen pb-20">
-       <div className="bg-[#024570] pt-12 pb-20">
-        <div className="max-w-5xl mx-auto px-4">
-           <h1 className="text-2xl font-bold text-white mb-2">Payments & Invoices</h1>
-           <p className="text-white/80">Manage all your invoices and bill your employers easily.</p>
-        </div>
-      </div>
-      <div className="max-w-5xl mx-auto px-4 -mt-10">
-         <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden min-h-[500px]">
-            <div className="flex border-b border-slate-200">
-               <button onClick={() => setView('history')} className={`flex-1 py-4 text-sm font-bold text-center border-b-2 transition-colors ${view === 'history' ? 'border-[#024570] text-[#024570]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
-                  <FileText className="inline-block mr-2 mb-0.5" size={16} /> Invoice History
-               </button>
-               <button onClick={() => setView('create')} className={`flex-1 py-4 text-sm font-bold text-center border-b-2 transition-colors ${view === 'create' ? 'border-[#73B743] text-[#73B743]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
-                  <Plus className="inline-block mr-2 mb-0.5" size={16} /> Create Invoice
-               </button>
-            </div>
-            <div className="p-6">
-               {view === 'history' ? (
-                 <>
-                    <div className="bg-[#fff9e6] border border-amber-200 rounded-xl p-6 mb-8 flex flex-col md:flex-row items-center justify-between gap-6">
-                       <div className="text-center md:text-left">
-                          <h3 className="font-bold text-slate-900 text-lg mb-1">Get Paid with EasyPay!</h3>
-                          <p className="text-sm text-slate-600">Seamlessly create invoices and get paid via Payoneer or PayPal.</p>
-                       </div>
-                       <div className="flex gap-3">
-                          <button className="bg-[#73B743] text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-sm hover:bg-[#65a33a] transition-colors">Register with Payoneer</button>
-                          <button className="bg-white border border-slate-300 text-slate-700 px-5 py-2.5 rounded-full text-sm font-bold shadow-sm hover:bg-slate-50 transition-colors">Connect PayPal</button>
-                       </div>
-                    </div>
-                    <div className="overflow-x-auto">
-                       <table className="w-full text-sm text-left">
-                          <thead className="bg-slate-50 text-slate-500 uppercase font-bold text-xs">
-                             <tr>
-                                <th className="px-4 py-3 rounded-l-lg">Date</th>
-                                <th className="px-4 py-3">Invoice #</th>
-                                <th className="px-4 py-3">Recipient</th>
-                                <th className="px-4 py-3">Payment</th>
-                                <th className="px-4 py-3">Status</th>
-                                <th className="px-4 py-3 text-right rounded-r-lg">Amount</th>
-                             </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-100">
-                             {invoices.map(inv => (
-                                <tr key={inv.id} className="hover:bg-slate-50 transition-colors">
-                                   <td className="px-4 py-3 font-medium text-slate-700">{inv.date}</td>
-                                   <td className="px-4 py-3 text-slate-500">{inv.number}</td>
-                                   <td className="px-4 py-3 font-bold text-[#024570]">{inv.recipient}</td>
-                                   <td className="px-4 py-3 text-slate-500">{inv.paymentOption}</td>
-                                   <td className="px-4 py-3">
-                                      <span className={`px-2 py-1 rounded text-xs font-bold ${inv.status === 'Paid' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>{inv.status}</span>
-                                   </td>
-                                   <td className="px-4 py-3 text-right font-bold text-slate-900">{inv.amount}</td>
-                                </tr>
-                             ))}
-                          </tbody>
-                       </table>
-                       {invoices.length === 0 && (
-                          <div className="text-center py-12 text-slate-400">
-                             <Receipt size={48} className="mx-auto mb-3 opacity-20" />
-                             <p>No invoices created yet.</p>
-                             <button onClick={() => setView('create')} className="mt-4 text-[#024570] font-bold hover:underline">Create your first invoice</button>
-                          </div>
-                       )}
-                    </div>
-                 </>
-               ) : (
-                 <div className="max-w-4xl mx-auto">
-                    <div className="space-y-8">
-                       <div>
-                          <h3 className="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">Personal Information</h3>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Full Name</label>
-                                <input type="text" className="w-full p-2.5 border border-slate-300 rounded-lg text-sm bg-slate-50 text-slate-500" value={invoiceForm.name} readOnly />
-                             </div>
-                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Email</label>
-                                <input type="text" className="w-full p-2.5 border border-slate-300 rounded-lg text-sm bg-slate-50 text-slate-500" value={invoiceForm.email} readOnly />
-                             </div>
-                          </div>
-                       </div>
-                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          <div>
-                             <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Payment Option</label>
-                             <select className="w-full p-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-[#024570]">
-                                <option>PayPal</option>
-                                <option>Payoneer</option>
-                                <option>Other</option>
-                             </select>
-                          </div>
-                          <div>
-                             <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Currency</label>
-                             <select className="w-full p-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-[#024570]">
-                                <option>USD</option>
-                                <option>AUD</option>
-                                <option>PHP</option>
-                             </select>
-                          </div>
-                       </div>
-                       <div>
-                          <h3 className="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">Billing Information</h3>
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Invoice No.</label>
-                                <input type="text" className="w-full p-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-[#024570]" placeholder="001" />
-                             </div>
-                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Invoice Date</label>
-                                <input type="date" className="w-full p-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-[#024570]" />
-                             </div>
-                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Due Date</label>
-                                <input type="date" className="w-full p-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-[#024570]" />
-                             </div>
-                          </div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Bill To (Employer)</label>
-                                <select className="w-full p-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-[#024570]">
-                                   <option>Select Employer...</option>
-                                   <option>TechFlow Inc.</option>
-                                   <option>Growth Property Solutions</option>
-                                </select>
-                             </div>
-                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Employer Email</label>
-                                <input type="email" className="w-full p-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-[#024570]" placeholder="client@example.com" />
-                             </div>
-                          </div>
-                       </div>
-                       <div>
-                          <h3 className="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">Line Items</h3>
-                          <div className="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden">
-                             <table className="w-full text-sm">
-                                <thead className="bg-slate-100 text-slate-500 uppercase text-xs font-bold border-b border-slate-200">
-                                   <tr>
-                                      <th className="px-4 py-2 text-left w-10"></th>
-                                      <th className="px-4 py-2 text-left">Description</th>
-                                      <th className="px-4 py-2 w-24">Hours</th>
-                                      <th className="px-4 py-2 w-28">Rate</th>
-                                      <th className="px-4 py-2 text-right w-32">Amount</th>
-                                   </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100">
-                                   {lineItems.map((item, idx) => (
-                                      <tr key={item.id}>
-                                         <td className="px-2 py-2 text-center">
-                                            <button onClick={() => removeLineItem(item.id)} className="text-slate-400 hover:text-red-500 p-1"><Trash2 size={16} /></button>
-                                         </td>
-                                         <td className="px-2 py-2">
-                                            <input type="text" className="w-full p-2 border border-slate-300 rounded-md focus:border-[#024570] outline-none" placeholder="Item description" value={item.description} onChange={(e) => handleLineItemChange(item.id, 'description', e.target.value)} />
-                                         </td>
-                                         <td className="px-2 py-2">
-                                            <input type="number" className="w-full p-2 border border-slate-300 rounded-md focus:border-[#024570] outline-none text-center" placeholder="0" value={item.hours} onChange={(e) => handleLineItemChange(item.id, 'hours', e.target.value)} />
-                                         </td>
-                                         <td className="px-2 py-2">
-                                            <input type="number" className="w-full p-2 border border-slate-300 rounded-md focus:border-[#024570] outline-none text-center" placeholder="0.00" value={item.rate} onChange={(e) => handleLineItemChange(item.id, 'rate', e.target.value)} />
-                                         </td>
-                                         <td className="px-4 py-2 text-right font-bold text-slate-700">{item.amount.toFixed(2)}</td>
-                                      </tr>
-                                   ))}
-                                </tbody>
-                             </table>
-                             <button onClick={addLineItem} className="w-full py-3 text-center text-xs font-bold text-[#024570] hover:bg-slate-100 uppercase tracking-wide transition-colors">+ Add another line item</button>
-                          </div>
-                       </div>
-                       <div className="flex flex-col md:flex-row gap-8">
-                          <div className="flex-1">
-                             <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Notes to Recipient</label>
-                             <textarea rows={4} className="w-full p-3 border border-slate-300 rounded-lg text-sm focus:border-[#024570] outline-none resize-none" placeholder="Thank you for your business..."></textarea>
-                          </div>
-                          <div className="w-full md:w-64 flex flex-col justify-end items-end">
-                             <p className="text-slate-500 font-bold uppercase text-xs mb-1">Total Amount</p>
-                             <p className="text-3xl font-bold text-[#024570]">{totalAmount.toFixed(2)} <span className="text-lg text-slate-400">USD</span></p>
-                          </div>
-                       </div>
-                       <div className="border-t border-slate-200 pt-6 flex flex-wrap justify-end gap-3">
-                          <button className="px-6 py-2.5 border border-slate-300 rounded-lg text-slate-600 font-bold hover:bg-slate-50 flex items-center gap-2"><Download size={18} /> PDF</button>
-                          <button className="px-6 py-2.5 border border-slate-300 rounded-lg text-slate-600 font-bold hover:bg-slate-50 flex items-center gap-2"><Save size={18} /> Save Template</button>
-                          <button className="px-8 py-2.5 bg-[#73B743] text-white rounded-lg font-bold hover:bg-[#65a33a] shadow-md transition-all flex items-center gap-2"><Send size={18} /> Send Invoice</button>
-                       </div>
-                    </div>
-                 </div>
-               )}
-            </div>
-         </div>
-      </div>
-    </div>
-  );
-};
-
-const Profile = () => {
   return (
     <div className="bg-slate-50 min-h-screen pb-20">
       <div className="bg-[#024570] pt-12 pb-20">
@@ -1090,16 +678,44 @@ const Profile = () => {
         </div>
       </div>
       <div className="max-w-5xl mx-auto px-4 -mt-16">
-        <div className="bg-white rounded-xl shadow-lg p-6 md:p-8 flex flex-col md:flex-row items-center md:items-start gap-6 border border-slate-100">
-           <div className="relative flex-shrink-0">
-             <img 
-               src="https://media.onlinejobs.ph/jobseekers_pictures/7f698a7bc927f92e6e439581cea633ba_250x250.png" 
-               alt="Jon Craig B."
-               className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-white shadow-md bg-slate-100"
+        <div className="bg-white rounded-xl shadow-lg p-6 md:p-8 flex flex-col md:flex-row items-center md:items-start gap-6 border border-slate-100 mb-6">
+           <div className="relative flex-shrink-0 group">
+             {profileImage ? (
+               <img 
+                 src={profileImage} 
+                 alt="Jon Craig B."
+                 className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-white shadow-md bg-slate-200 object-cover"
+               />
+             ) : (
+               <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-white shadow-md bg-slate-200 flex items-center justify-center overflow-hidden">
+                  <User size={100} className="text-slate-400 mt-6 md:mt-8 md:scale-110" fill="currentColor" />
+               </div>
+             )}
+             
+             {/* Edit Picture Button */}
+             <button 
+                onClick={() => fileInputRef.current.click()}
+                className="absolute bottom-2 right-2 bg-slate-800 text-white p-2 rounded-full hover:bg-slate-700 shadow-md z-10 transition-transform transform hover:scale-105"
+                title="Change Profile Picture"
+             >
+               <Camera size={16} />
+             </button>
+             <input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handleImageUpload} 
+                className="hidden" 
+                accept="image/*"
              />
-             <div className="absolute bottom-2 right-2 bg-white rounded-full p-1 shadow-sm border border-slate-100">
-               <CheckCircle size={20} className="text-[#73B743] fill-white" />
-             </div>
+
+             {/* Verification Badge */}
+             {/* Only show badge if image is uploaded to avoid clutter, or adjust position if needed. 
+                 Keeping it simple here or moving it slightly if it overlaps. */}
+             {!profileImage && (
+                <div className="absolute top-0 right-0 bg-white rounded-full p-1 shadow-sm border border-slate-100">
+                  <CheckCircle size={20} className="text-[#73B743] fill-white" />
+                </div>
+             )}
            </div>
            <div className="flex-1 text-center md:text-left mt-2">
              <h1 className="text-3xl font-bold text-slate-900 mb-1">Jon Craig B.</h1>
@@ -1134,113 +750,191 @@ const Profile = () => {
              </div>
            </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-           <div className="space-y-6">
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                 <h3 className="font-bold text-slate-900 mb-4 flex items-center">
-                   <User size={18} className="text-[#024570] mr-2" /> Overview
-                 </h3>
-                 <ul className="space-y-4 text-sm">
-                    <li className="flex items-start">
-                       <Calendar size={16} className="text-slate-400 mr-3 mt-0.5" />
-                       <div>
-                         <p className="font-bold text-slate-700">Member Since</p>
-                         <p className="text-slate-500">September 3rd, 2023</p>
-                       </div>
-                    </li>
-                    <li className="flex items-start">
-                       <GraduationCap size={16} className="text-slate-400 mr-3 mt-0.5" />
-                       <div>
-                         <p className="font-bold text-slate-700">Education</p>
-                         <p className="text-slate-500">High school diploma</p>
-                       </div>
-                    </li>
-                    <li className="flex items-start">
-                       <User size={16} className="text-slate-400 mr-3 mt-0.5" />
-                       <div>
-                         <p className="font-bold text-slate-700">Demographics</p>
-                         <p className="text-slate-500">22 yrs old • Male</p>
-                       </div>
-                    </li>
-                 </ul>
-              </div>
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                 <h3 className="font-bold text-slate-900 mb-4 flex items-center">
-                   <Award size={18} className="text-[#024570] mr-2" /> Top Skills
-                 </h3>
-                 <div className="space-y-5">
-                    {[
-                      { name: 'Art & Comic Design', rating: 5, exp: '2 - 5 years' },
-                      { name: 'Customer Support', rating: 5, exp: '1 - 2 years' },
-                      { name: 'Technical Support', rating: 4, exp: '1 - 2 years' },
-                    ].map((skill, i) => (
-                      <div key={i}>
-                        <div className="flex justify-between items-center mb-1">
-                          <span className="font-medium text-slate-800 text-sm">{skill.name}</span>
-                          <div className="flex">
-                            {[...Array(5)].map((_, starI) => (
-                              <Star 
-                                key={starI} 
-                                size={12} 
-                                className={`${starI < skill.rating ? 'fill-amber-400 text-amber-400' : 'fill-slate-100 text-slate-200'}`} 
-                              />
-                            ))}
-                          </div>
-                        </div>
-                        <p className="text-xs text-slate-400">{skill.exp} experience</p>
-                      </div>
-                    ))}
-                 </div>
-                 <div className="mt-6 pt-4 border-t border-slate-100 text-center">
-                   <a href="#" className="text-[#024570] text-sm font-bold hover:underline">View All Skills</a>
-                 </div>
-              </div>
-           </div>
-           <div className="md:col-span-2 space-y-6">
-              <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-                 <h3 className="font-bold text-xl text-slate-900 mb-4">About Me</h3>
-                 <div className="prose prose-slate text-slate-600 leading-relaxed">
-                   <p className="mb-4">
-                     Hello, I'm Jon Craig Bilag, bringing a dynamic fusion of customer service prowess and a Computer Science background. 
-                   </p>
-                   <p>
-                     My journey marries effective communication from my customer service experience with technical finesse, offering a versatile skill set. This unique blend positions me as a strong candidate for roles in tech support or customer-centric positions within the tech industry.
-                   </p>
-                 </div>
-              </div>
-              <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-                 <h3 className="font-bold text-xl text-slate-900 mb-4">Portfolio</h3>
-                 <div className="p-4 bg-slate-50 border border-slate-100 rounded-lg text-center text-slate-500 italic">
-                    <LinkIcon size={32} className="mx-auto mb-2 text-slate-300" />
-                    No portfolio website specified
-                 </div>
-              </div>
-              <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-                 <h3 className="font-bold text-xl text-slate-900 mb-4">Tests Taken</h3>
-                 <div className="border border-slate-200 rounded-lg overflow-hidden">
-                    <div className="bg-slate-50 px-4 py-3 border-b border-slate-200 flex justify-between items-center">
-                       <span className="font-bold text-slate-700">English Proficiency</span>
-                       <span className="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded font-bold">VERIFIED</span>
-                    </div>
-                    <div className="p-6 flex items-center justify-between">
-                       <div>
-                         <p className="text-sm text-slate-500 uppercase tracking-wide font-semibold mb-1">Result</p>
-                         <p className="text-xl font-bold text-[#024570]">B2 (Upper Intermediate)</p>
-                       </div>
-                       <div className="w-12 h-12 bg-slate-100 rounded flex items-center justify-center text-slate-400 hover:bg-slate-200 cursor-pointer transition-colors" title="View Screenshot">
-                          <FileText size={20} />
-                       </div>
-                    </div>
-                 </div>
-              </div>
-           </div>
+
+        {/* Tab Navigation */}
+        <div className="flex border-b border-slate-200 mb-6 space-x-8">
+            <button 
+                onClick={() => setSubTab('overview')}
+                className={`pb-4 text-sm font-bold border-b-2 transition-colors ${subTab === 'overview' ? 'border-[#024570] text-[#024570]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+            >
+                Overview
+            </button>
+            <button 
+                onClick={() => setSubTab('settings')}
+                className={`pb-4 text-sm font-bold border-b-2 transition-colors ${subTab === 'settings' ? 'border-[#024570] text-[#024570]' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+            >
+                Account Settings
+            </button>
         </div>
+
+        {subTab === 'overview' ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6 animate-in fade-in duration-300">
+            <div className="space-y-6">
+                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 className="font-bold text-slate-900 mb-4 flex items-center">
+                    <User size={18} className="text-[#024570] mr-2" /> Overview
+                    </h3>
+                    <ul className="space-y-4 text-sm">
+                        <li className="flex items-start">
+                        <Calendar size={16} className="text-slate-400 mr-3 mt-0.5" />
+                        <div>
+                            <p className="font-bold text-slate-700">Member Since</p>
+                            <p className="text-slate-500">September 3rd, 2023</p>
+                        </div>
+                        </li>
+                        <li className="flex items-start">
+                        <GraduationCap size={16} className="text-slate-400 mr-3 mt-0.5" />
+                        <div>
+                            <p className="font-bold text-slate-700">Education</p>
+                            <p className="text-slate-500">High school diploma</p>
+                        </div>
+                        </li>
+                        <li className="flex items-start">
+                        <User size={16} className="text-slate-400 mr-3 mt-0.5" />
+                        <div>
+                            <p className="font-bold text-slate-700">Demographics</p>
+                            <p className="text-slate-500">22 yrs old • Male</p>
+                        </div>
+                        </li>
+                    </ul>
+                </div>
+                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 className="font-bold text-slate-900 mb-4 flex items-center">
+                    <Award size={18} className="text-[#024570] mr-2" /> Top Skills
+                    </h3>
+                    <div className="space-y-5">
+                        {[
+                        { name: 'Art & Comic Design', rating: 5, exp: '2 - 5 years' },
+                        { name: 'Customer Support', rating: 5, exp: '1 - 2 years' },
+                        { name: 'Technical Support', rating: 4, exp: '1 - 2 years' },
+                        ].map((skill, i) => (
+                        <div key={i}>
+                            <div className="flex justify-between items-center mb-1">
+                            <span className="font-medium text-slate-800 text-sm">{skill.name}</span>
+                            <div className="flex">
+                                {[...Array(5)].map((_, starI) => (
+                                <Star 
+                                    key={starI} 
+                                    size={12} 
+                                    className={`${starI < skill.rating ? 'fill-amber-400 text-amber-400' : 'fill-slate-100 text-slate-200'}`} 
+                                />
+                                ))}
+                            </div>
+                            </div>
+                            <p className="text-xs text-slate-400">{skill.exp} experience</p>
+                        </div>
+                        ))}
+                    </div>
+                    <div className="mt-6 pt-4 border-t border-slate-100 text-center">
+                    <a href="#" className="text-[#024570] text-sm font-bold hover:underline">View All Skills</a>
+                    </div>
+                </div>
+            </div>
+            <div className="md:col-span-2 space-y-6">
+                <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 className="font-bold text-xl text-slate-900 mb-4">About Me</h3>
+                    <div className="prose prose-slate text-slate-600 leading-relaxed">
+                    <p className="mb-4">
+                        Hello, I'm Jon Craig Bilag, bringing a dynamic fusion of customer service prowess and a Computer Science background. 
+                    </p>
+                    <p>
+                        My journey marries effective communication from my customer service experience with technical finesse, offering a versatile skill set. This unique blend positions me as a strong candidate for roles in tech support or customer-centric positions within the tech industry.
+                    </p>
+                    </div>
+                </div>
+                <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 className="font-bold text-xl text-slate-900 mb-4">Portfolio</h3>
+                    <div className="p-4 bg-slate-50 border border-slate-100 rounded-lg text-center text-slate-500 italic">
+                        <LinkIcon size={32} className="mx-auto mb-2 text-slate-300" />
+                        No portfolio website specified
+                    </div>
+                </div>
+                <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 className="font-bold text-xl text-slate-900 mb-4">Tests Taken</h3>
+                    <div className="border border-slate-200 rounded-lg overflow-hidden">
+                        <div className="bg-slate-50 px-4 py-3 border-b border-slate-200 flex justify-between items-center">
+                        <span className="font-bold text-slate-700">English Proficiency</span>
+                        <span className="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded font-bold">VERIFIED</span>
+                        </div>
+                        <div className="p-6 flex items-center justify-between">
+                        <div>
+                            <p className="text-sm text-slate-500 uppercase tracking-wide font-semibold mb-1">Result</p>
+                            <p className="text-xl font-bold text-[#024570]">B2 (Upper Intermediate)</p>
+                        </div>
+                        <div className="w-12 h-12 bg-slate-100 rounded flex items-center justify-center text-slate-400 hover:bg-slate-200 cursor-pointer transition-colors" title="View Screenshot">
+                            <FileText size={20} />
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        ) : (
+            <div className="max-w-3xl mx-auto animate-in fade-in duration-300">
+                {/* Email Card */}
+                <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-6 mb-6">
+                    <div className="flex items-center gap-4 mb-4">
+                        <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-[#024570]">
+                            <Mail size={20} />
+                        </div>
+                        <div>
+                            <h2 className="text-lg font-bold text-slate-900">Email Address</h2>
+                            <p className="text-slate-500 text-sm">Your verified email address.</p>
+                        </div>
+                    </div>
+                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <span className="font-bold text-slate-700">craigbilag@gmail.com</span>
+                        <button className="text-[#024570] font-bold text-sm hover:underline hover:text-[#023e65]">Change</button>
+                    </div>
+                </div>
+
+                {/* Password Card */}
+                <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-6">
+                    <div className="flex items-center gap-4 mb-6">
+                        <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-[#024570]">
+                            <Lock size={20} />
+                        </div>
+                        <div>
+                            <h2 className="text-lg font-bold text-slate-900">Security</h2>
+                            <p className="text-slate-500 text-sm">Update your password to keep your account safe.</p>
+                        </div>
+                    </div>
+                    
+                    <form className="space-y-5 max-w-lg">
+                        <div>
+                            <label className="block text-sm font-bold text-slate-700 mb-2">Current Password</label>
+                            <div className="relative">
+                                <input type={showPassword ? "text" : "password"} className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#024570] focus:border-transparent outline-none transition-all" />
+                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-3 text-slate-400 hover:text-slate-600">
+                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-bold text-slate-700 mb-2">New Password</label>
+                            <div className="relative">
+                                <input type={showPassword ? "text" : "password"} className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#024570] focus:border-transparent outline-none transition-all" />
+                            </div>
+                        </div>
+                        
+                        <div className="pt-2">
+                            <button className="bg-[#024570] text-white px-6 py-3 rounded-lg font-bold hover:bg-[#023e65] transition-colors shadow-md">
+                                Change Password
+                            </button>
+                            <div className="mt-4 text-sm">
+                                <a href="#" className="text-slate-500 hover:text-[#024570] underline">Forgot your password?</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        )}
       </div>
     </div>
   );
 };
 
-const Navbar = ({ activeTab, setActiveTab, mobileMenuOpen, setMobileMenuOpen, bookmarkedCount }) => {
+const Navbar = ({ activeTab, setActiveTab, mobileMenuOpen, setMobileMenuOpen, bookmarkedCount, setProfileSubTab, profileImage }) => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const handleNavClick = (tab) => {
@@ -1296,11 +990,17 @@ const Navbar = ({ activeTab, setActiveTab, mobileMenuOpen, setMobileMenuOpen, bo
                   className="flex items-center gap-2 ml-2 pl-2 border-l border-slate-100 cursor-pointer select-none"
                   onClick={() => setIsProfileOpen(!isProfileOpen)}
                 >
-                  <img 
-                    src="https://media.onlinejobs.ph/jobseekers_pictures/7f698a7bc927f92e6e439581cea633ba_thumb.png" 
-                    alt="User" 
-                    className="w-9 h-9 rounded-full border border-slate-200 bg-slate-50 shadow-sm"
-                  />
+                  {profileImage ? (
+                    <img 
+                      src={profileImage} 
+                      alt="User" 
+                      className="w-9 h-9 rounded-full border border-slate-200 bg-slate-50 shadow-sm object-cover"
+                    />
+                  ) : (
+                    <div className="w-9 h-9 rounded-full border border-slate-200 bg-slate-200 shadow-sm flex items-center justify-center overflow-hidden">
+                       <User size={24} className="text-slate-400 mt-1" fill="currentColor" />
+                    </div>
+                  )}
                   <ChevronDown size={16} className={`text-slate-400 transition-transform ${isProfileOpen ? 'rotate-180' : ''}`} />
                 </div>
                 {isProfileOpen && (
@@ -1310,7 +1010,7 @@ const Navbar = ({ activeTab, setActiveTab, mobileMenuOpen, setMobileMenuOpen, bo
                       <div className="px-4 py-3 border-b border-slate-100">
                         <p className="text-sm font-bold text-slate-900">Jon Craig B.</p>
                       </div>
-                      <button className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2" onClick={() => handleNavClick('profile')}>
+                      <button className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2" onClick={() => { handleNavClick('profile'); setProfileSubTab('overview'); }}>
                         <User size={16} /> Profile
                       </button>
                       <button className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2" onClick={() => handleNavClick('saved-jobs')}>
@@ -1318,6 +1018,9 @@ const Navbar = ({ activeTab, setActiveTab, mobileMenuOpen, setMobileMenuOpen, bo
                       </button>
                       <button className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2" onClick={() => handleNavClick('payments')}>
                         <CreditCard size={16} /> Payments
+                      </button>
+                      <button className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2" onClick={() => { handleNavClick('profile'); setProfileSubTab('settings'); }}>
+                        <Settings size={16} /> Account Settings
                       </button>
                       <div className="h-px bg-slate-100 my-1"></div>
                       <button className="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2" onClick={() => setIsProfileOpen(false)}>
@@ -1344,9 +1047,10 @@ const Navbar = ({ activeTab, setActiveTab, mobileMenuOpen, setMobileMenuOpen, bo
             <div className="border-t border-slate-100 my-2 pt-2">
               <button onClick={() => handleNavClick('messages')} className="block w-full text-left px-3 py-2 text-base font-medium text-slate-600 hover:bg-slate-50 flex items-center gap-2"><MessageSquare size={16}/> Messages <span className="bg-red-500 text-white text-xs rounded-full px-1.5 ml-auto">2</span></button>
               <button onClick={() => handleNavClick('saved-jobs')} className="block w-full text-left px-3 py-2 text-base font-medium text-slate-600 hover:bg-slate-50 flex items-center gap-2"><Heart size={16}/> Saved Jobs {bookmarkedCount > 0 && `(${bookmarkedCount})`}</button>
-              <button onClick={() => handleNavClick('profile')} className="block w-full text-left px-3 py-2 text-base font-medium text-slate-600 hover:bg-slate-50 flex items-center gap-2"><User size={16}/> Profile</button>
+              <button onClick={() => { handleNavClick('profile'); setProfileSubTab('overview'); }} className="block w-full text-left px-3 py-2 text-base font-medium text-slate-600 hover:bg-slate-50 flex items-center gap-2"><User size={16}/> Profile</button>
               <button className="block w-full text-left px-3 py-2 text-base font-medium text-slate-600 hover:bg-slate-50 flex items-center gap-2"><FileStack size={16}/> My Jobs</button>
               <button onClick={() => handleNavClick('payments')} className="block w-full text-left px-3 py-2 text-base font-medium text-slate-600 hover:bg-slate-50 flex items-center gap-2"><CreditCard size={16}/> Payments</button>
+              <button onClick={() => { handleNavClick('profile'); setProfileSubTab('settings'); }} className="block w-full text-left px-3 py-2 text-base font-medium text-slate-600 hover:bg-slate-50 flex items-center gap-2"><Settings size={16}/> Settings</button>
               <button className="block w-full text-left px-3 py-2 text-base font-medium text-red-600 hover:bg-red-50 flex items-center gap-2"><LogOut size={16}/> Log Out</button>
             </div>
           </div>
@@ -1356,7 +1060,7 @@ const Navbar = ({ activeTab, setActiveTab, mobileMenuOpen, setMobileMenuOpen, bo
   );
 };
 
-const JobDetail = ({ job, onClose, bookmarkedJobs, toggleBookmark, onApplyClick }) => {
+const JobDetail = ({ job, onClose, bookmarkedJobs, toggleBookmark, onApplyClick, onJobClick }) => {
   const isBookmarked = bookmarkedJobs?.includes(job.id);
 
   return (
@@ -1410,7 +1114,11 @@ const JobDetail = ({ job, onClose, bookmarkedJobs, toggleBookmark, onApplyClick 
               <h3 className="font-bold text-slate-900">Related Jobs</h3>
               <div className="space-y-4">
                  {JOBS.filter(j => j.id !== job.id).slice(0, 3).map(related => (
-                   <div key={related.id} className="bg-white p-4 rounded-xl border border-slate-200 hover:shadow-md transition-shadow cursor-pointer">
+                   <div 
+                     key={related.id} 
+                     className="bg-white p-4 rounded-xl border border-slate-200 hover:shadow-md transition-shadow cursor-pointer"
+                     onClick={() => onJobClick && onJobClick(related)}
+                   >
                       <h4 className="font-bold text-slate-900 text-sm mb-1">{related.title}</h4>
                       <p className="text-xs text-slate-500 mb-2">{related.company}</p>
                       <p className="text-xs font-bold text-green-600">{related.salary}</p>
@@ -1629,6 +1337,8 @@ const Footer = () => (
 const App = () => {
   const [activeTab, setActiveTab] = useState('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileSubTab, setProfileSubTab] = useState('overview');
+  const [profileImage, setProfileImage] = useState(null);
   
   const [activeJob, setActiveJob] = useState(null); 
   const [bookmarkedJobs, setBookmarkedJobs] = useState([1342422, 1519843]); 
@@ -1670,11 +1380,17 @@ const App = () => {
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
         bookmarkedCount={bookmarkedJobs.length}
+        setProfileSubTab={setProfileSubTab}
+        profileImage={profileImage}
       />
       
       {/* Dynamic Content Switching */}
       {activeTab === 'home' && (
-        <Dashboard setActiveTab={setActiveTab} />
+        <Dashboard 
+          setActiveTab={setActiveTab} 
+          setProfileSubTab={setProfileSubTab} 
+          profileImage={profileImage}
+        />
       )}
 
       {activeTab === 'jobs' && (
@@ -1816,7 +1532,12 @@ const App = () => {
 
       {/* Profile Tab */}
       {activeTab === 'profile' && (
-        <Profile />
+        <Profile 
+          subTab={profileSubTab} 
+          setSubTab={setProfileSubTab} 
+          profileImage={profileImage}
+          setProfileImage={setProfileImage}
+        />
       )}
 
       {/* Payments Tab */}
@@ -1841,6 +1562,7 @@ const App = () => {
           bookmarkedJobs={bookmarkedJobs}
           toggleBookmark={toggleBookmark}
           onApplyClick={handleApplyClick}
+          onJobClick={handleJobClick}
         />
       )}
 
